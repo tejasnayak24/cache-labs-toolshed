@@ -1,0 +1,13 @@
+{
+  "name": "toolshed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Toolshed: a neighborhood tool library (server, staff portal, member app).",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "start": "node scripts/start.mjs",
+    "test": "node scripts/test.mjs",
+    "seed": "node apps/server/src/seed.js"
+  }
+}
