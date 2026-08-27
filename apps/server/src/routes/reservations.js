@@ -1,0 +1,109 @@
+import { badRequest, conflict, notFound } from '../http.js';
+import { reservationJson, RESERVATION_SELECT } from '../format.js';
+import {
+  MAX_ACTIVE_RESERVATIONS, eachDay, isClosed, isValidDay, lateDays, lateFee,
+} from '../rules.js';
+
+const ACTIVE = "('booked', 'collected')";
+
+async function loadReservation(db, id) {
+  if (!/^\d+$/.test(String(id))) throw notFound('There is no such reservation.');
+  const row = await db.get(`${RESERVATION_SELECT} WHERE r.id = ?`, [Number(id)]);
+  if (!row) throw notFound('There is no such reservation.');
+  return row;
+}
+
+// Members only see their own reservations; a missing and a foreign one look the same.
+function mustBeVisible(row, user) {
+  if (user.role === 'member' && row.member_id !== user.id) throw notFound('There is no such reservation.');
+}
+
+export function reservationRoutes(router, { db }) {
+  router.add('POST', '/api/reservations', { auth: 'member' }, async ({ body, user, now }) => {
+    const { toolId, start, end } = body;
+    if (typeof toolId !== 'string') throw badRequest('Please choose a tool.');
+    if (!isValidDay(start) || !isValidDay(end)) throw badRequest('Dates must look like 2026-12-31.');
+    if (start > end) throw badRequest('The end date cannot be before the start date.');
+    for (const day of [start, end]) {
+      if (isClosed(day)) throw badRequest(`The library is closed on ${day}, so a reservation cannot start or end on it.`);
+    }
+
+    const id = await db.tx(async (t) => {
+      const tool = await t.get('SELECT * FROM tools WHERE id = ?', [toolId]);
+      if (!tool) throw notFound('There is no such tool.');
+      const mine = await t.get(
+        `SELECT COUNT(*) AS n FROM reservations WHERE member_id = ? AND status IN ${ACTIVE}`, [user.id]);
+      if (mine.n >= MAX_ACTIVE_RESERVATIONS) {
+        throw conflict(`You already have ${MAX_ACTIVE_RESERVATIONS} active reservations. Return or cancel one first.`);
+      }
+      const taken = await t.all(
+        `SELECT start_day, end_day FROM reservations
+         WHERE tool_id = ? AND status IN ${ACTIVE} AND start_day <= ? AND end_day >= ?`,
+        [tool.id, end, start],
+      );
+      for (const day of eachDay(start, end)) {
+        const used = taken.filter((r) => r.start_day <= day && r.end_day >= day).length;
+        if (used >= tool.units) throw conflict('No unit of this tool is free for all of those days.');
+      }
+      const result = await t.run(
+        `INSERT INTO reservations (tool_id, member_id, start_day, end_day, status, deposit_paise, daily_fee_paise, created_at)
+         VALUES (?, ?, ?, ?, 'booked', ?, ?, ?)`,
+        [tool.id, user.id, start, end, tool.deposit_paise, tool.daily_fee_paise, now.toISOString()],
+      );
+      return result.lastInsertRowid;
+    });
+    return { status: 201, body: reservationJson(await loadReservation(db, id)) };
+  });
+
+  router.add('GET', '/api/reservations/:id', { auth: 'any' }, async ({ params, user }) => {
+    const row = await loadReservation(db, params.id);
+    mustBeVisible(row, user);
+    return reservationJson(row);
+  });
+
+  router.add('POST', '/api/reservations/:id/cancel', { auth: 'member' }, async ({ params, user }) => {
+    const row = await loadReservation(db, params.id);
+    mustBeVisible(row, user);
+    await db.tx(async (t) => {
+      const result = await t.run(
+        "UPDATE reservations SET status = 'cancelled' WHERE id = ? AND status = 'booked'", [row.id]);
+      if (result.changes === 0) throw conflict('Only a reservation that has not been collected can be cancelled.');
+    });
+    return reservationJson(await loadReservation(db, row.id));
+  });
+
+  router.add('POST', '/api/reservations/:id/collect', { auth: 'staff' }, async ({ params, now }) => {
+    const row = await loadReservation(db, params.id);
+    await db.tx(async (t) => {
+      const result = await t.run(
+        "UPDATE reservations SET status = 'collected', collected_at = ? WHERE id = ? AND status = 'booked'",
+        [now.toISOString(), row.id],
+      );
+      if (result.changes === 0) throw conflict('Only a booked reservation can be collected.');
+    });
+    return reservationJson(await loadReservation(db, row.id));
+  });
+
+  router.add('POST', '/api/reservations/:id/return', { auth: 'any' }, async ({ params, user, now }) => {
+    const row = await loadReservation(db, params.id);
+    mustBeVisible(row, user);
+    if (row.status === 'cancelled') throw conflict('This reservation was cancelled.');
+    if (row.status === 'booked') throw conflict('This tool has not been collected yet.');
+
+    const days = lateDays({ end: row.end_day, returnedAt: now });
+    const fee = lateFee({
+      end: row.end_day, returnedAt: now, dailyFeePaise: row.daily_fee_paise, depositPaise: row.deposit_paise,
+    });
+    await db.run(
+      "UPDATE reservations SET status = 'returned', returned_at = ?, late_days = ? WHERE id = ?",
+      [now.toISOString(), days, row.id],
+    );
+    if (fee > 0) {
+      await db.run(
+        'INSERT INTO fees (reservation_id, member_id, amount_paise, waived, created_at) VALUES (?, ?, ?, 0, ?)',
+        [row.id, row.member_id, fee, now.toISOString()],
+      );
+    }
+    return { reservation: reservationJson(await loadReservation(db, row.id)), feePaise: fee };
+  });
+}
