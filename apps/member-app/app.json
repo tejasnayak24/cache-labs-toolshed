@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Toolshed",
+    "slug": "toolshed-member-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "web": { "bundler": "metro" }
+  }
+}
