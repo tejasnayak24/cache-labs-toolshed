@@ -1,0 +1,490 @@
+[
+  {
+    "id": "c01",
+    "date": "2026-05-03",
+    "member_id": "m081",
+    "channel": "card",
+    "rating": 3,
+    "text": "I would pay a small yearly membership instead of per-day charges."
+  },
+  {
+    "id": "c02",
+    "date": "2026-05-10",
+    "member_id": "m110",
+    "channel": "app",
+    "rating": 2,
+    "text": "Got a reminder to collect but I had cancelled already. Sloppy."
+  },
+  {
+    "id": "c03",
+    "date": "2026-05-18",
+    "member_id": null,
+    "channel": "card",
+    "rating": 4,
+    "text": "Blade sharpening would be a good extra."
+  },
+  {
+    "id": "c04",
+    "date": "2026-05-20",
+    "member_id": "m055",
+    "channel": "app",
+    "rating": 1,
+    "text": "got charged twice for the same return, tapped the button and it hung. please sort this out"
+  },
+  {
+    "id": "c05",
+    "date": "2026-05-21",
+    "member_id": null,
+    "channel": "card",
+    "rating": 3,
+    "text": "The return slot is too small for the stud finder box."
+  },
+  {
+    "id": "c06",
+    "date": "2026-05-26",
+    "member_id": "m091",
+    "channel": "app",
+    "rating": 3,
+    "text": "Booked a ladder three weeks ahead and still got 'no unit free' for another weekend. Maybe you need more ladders."
+  },
+  {
+    "id": "c07",
+    "date": "2026-05-29",
+    "member_id": "m159",
+    "channel": "app",
+    "rating": 3,
+    "text": "It would be good to see photos of the actual tool, not stock pictures."
+  },
+  {
+    "id": "c08",
+    "date": "2026-06-03",
+    "member_id": "m007",
+    "channel": "app",
+    "rating": 2,
+    "text": "The app never tells me when something changes. Show me a notification when my booking is approved or moved."
+  },
+  {
+    "id": "c09",
+    "date": "2026-06-04",
+    "member_id": "m165",
+    "channel": "card",
+    "rating": 3,
+    "text": "Parking at the shed is a nightmare on Saturday mornings."
+  },
+  {
+    "id": "c10",
+    "date": "2026-06-08",
+    "member_id": "m104",
+    "channel": "card",
+    "rating": 4,
+    "text": "Honestly the fees are fair. Some people keep the ladder for a week and nobody else can use it."
+  },
+  {
+    "id": "c11",
+    "date": "2026-06-09",
+    "member_id": null,
+    "channel": "card",
+    "rating": 3,
+    "text": "Loan period is too long. 5 days for a leaf blower is silly, nobody needs that."
+  },
+  {
+    "id": "c12",
+    "date": "2026-06-12",
+    "member_id": "m143",
+    "channel": "app",
+    "rating": 2,
+    "text": "Stop pinging me at 7am on a Sunday"
+  },
+  {
+    "id": "c13",
+    "date": "2026-06-14",
+    "member_id": "m166",
+    "channel": "app",
+    "rating": null,
+    "text": "Excellent. Used the sander for the whole bedroom. 10/10"
+  },
+  {
+    "id": "c14",
+    "date": "2026-06-21",
+    "member_id": null,
+    "channel": "card",
+    "rating": null,
+    "text": "Fees are the only thing that makes people bring stuff back. Do not go soft."
+  },
+  {
+    "id": "c15",
+    "date": "2026-06-26",
+    "member_id": "m043",
+    "channel": "app",
+    "rating": null,
+    "text": "late fees are crazy. i was one day over and paid more than the tool is worth"
+  },
+  {
+    "id": "c16",
+    "date": "2026-06-27",
+    "member_id": "m176",
+    "channel": "email",
+    "rating": 2,
+    "text": "Nobody answers the desk phone."
+  },
+  {
+    "id": "c17",
+    "date": "2026-06-28",
+    "member_id": "m052",
+    "channel": "email",
+    "rating": null,
+    "text": "Please send a message the day before pickup. I booked three weeks ago and forgot all about it."
+  },
+  {
+    "id": "c18",
+    "date": "2026-06-30",
+    "member_id": null,
+    "channel": "card",
+    "rating": 5,
+    "text": "Staff are lovely, especially the lady with the curly hair who showed me the jigsaw."
+  },
+  {
+    "id": "c19",
+    "date": "2026-07-08",
+    "member_id": null,
+    "channel": "card",
+    "rating": 2,
+    "text": "The sign-up form asks for far too much information."
+  },
+  {
+    "id": "c20",
+    "date": "2026-07-10",
+    "member_id": "m141",
+    "channel": "app",
+    "rating": 1,
+    "text": "Why am I being charged for a day the library is closed?? Shut on Monday and still charged."
+  },
+  {
+    "id": "c21",
+    "date": "2026-07-11",
+    "member_id": "m115",
+    "channel": "app",
+    "rating": null,
+    "text": "Tried three weekends in a row to get the carpet cleaner. Always 'no units'. A neighbor says it sat in the shed all last weekend, booked but nobody came."
+  },
+  {
+    "id": "c22",
+    "date": "2026-07-14",
+    "member_id": "m054",
+    "channel": "email",
+    "rating": 3,
+    "text": "The alerts are fine but the wording is cold. 'Your item is overdue' sounds like a debt collector."
+  },
+  {
+    "id": "c23",
+    "date": "2026-07-17",
+    "member_id": "m157",
+    "channel": "card",
+    "rating": 2,
+    "text": "Please waive the fee for first-timers. I am retired and a 400 rupee charge is a lot for me."
+  },
+  {
+    "id": "c24",
+    "date": "2026-07-19",
+    "member_id": "m154",
+    "channel": "app",
+    "rating": 2,
+    "text": "NEVER get a reminder before my booking ends. One text would save everyone so much hassle."
+  },
+  {
+    "id": "c25",
+    "date": "2026-07-24",
+    "member_id": null,
+    "channel": "card",
+    "rating": 3,
+    "text": "Opening hours are too short. Can you stay open till 8 on weekdays?"
+  },
+  {
+    "id": "c26",
+    "date": "2026-07-25",
+    "member_id": "m088",
+    "channel": "email",
+    "rating": 2,
+    "text": "I booked the tile cutter for Saturday and the app told everyone else it was out. Came by on Sunday and it was just sitting on the shelf with the tag still on it."
+  },
+  {
+    "id": "c27",
+    "date": "2026-07-29",
+    "member_id": "m135",
+    "channel": "card",
+    "rating": 3,
+    "text": "Not complaining, but I walked past on Sunday and the pressure washer I wanted was in the cage. The app had said it was booked out."
+  },
+  {
+    "id": "c28",
+    "date": "2026-07-30",
+    "member_id": "m064",
+    "channel": "app",
+    "rating": 5,
+    "text": "The fee system is clear and I like that it stops at the deposit. Good design."
+  },
+  {
+    "id": "c29",
+    "date": "2026-08-04",
+    "member_id": "m124",
+    "channel": "app",
+    "rating": 2,
+    "text": "Website is slow on my old phone."
+  },
+  {
+    "id": "c30",
+    "date": "2026-08-05",
+    "member_id": "m132",
+    "channel": "app",
+    "rating": 3,
+    "text": "The loan period is too short! 3 days for a tiller is nothing if the weather is bad."
+  },
+  {
+    "id": "c31",
+    "date": "2026-08-06",
+    "member_id": null,
+    "channel": "card",
+    "rating": 4,
+    "text": "Please add a cement trowel set."
+  },
+  {
+    "id": "c32",
+    "date": "2026-08-07",
+    "member_id": "m078",
+    "channel": "app",
+    "rating": 3,
+    "text": "I don't mind paying a late fee, I mind not knowing what it will be before I return the thing."
+  },
+  {
+    "id": "c33",
+    "date": "2026-08-08",
+    "member_id": "m130",
+    "channel": "app",
+    "rating": 5,
+    "text": "Love the reminders, keep them. They saved me from a fee."
+  },
+  {
+    "id": "c34",
+    "date": "2026-08-14",
+    "member_id": null,
+    "channel": "card",
+    "rating": null,
+    "text": "Hedge trimmer blade was blunt."
+  },
+  {
+    "id": "c35",
+    "date": "2026-08-18",
+    "member_id": "m012",
+    "channel": "app",
+    "rating": 1,
+    "text": "Returned the steamer Thursday at 11pm, you charged me for Friday. That is not late!"
+  },
+  {
+    "id": "c36",
+    "date": "2026-08-22",
+    "member_id": "m095",
+    "channel": "app",
+    "rating": 3,
+    "text": "Can I pay what I owe in the app? Right now only at the desk."
+  },
+  {
+    "id": "c37",
+    "date": "2026-08-26",
+    "member_id": "m043",
+    "channel": "app",
+    "rating": 5,
+    "text": "great place. saved me buying a drill I use once a year"
+  },
+  {
+    "id": "c38",
+    "date": "2026-08-29",
+    "member_id": "m158",
+    "channel": "app",
+    "rating": 1,
+    "text": "WHERE ARE THE REMINDERS. I booked the hedge trimmer for Saturday and heard nothing, then the weekend was over."
+  },
+  {
+    "id": "c39",
+    "date": "2026-08-30",
+    "member_id": null,
+    "channel": "card",
+    "rating": 2,
+    "text": "A neighbor's kid dropped it off for me and the handle was cracked. Not my doing."
+  },
+  {
+    "id": "c40",
+    "date": "2026-09-05",
+    "member_id": "m056",
+    "channel": "email",
+    "rating": null,
+    "text": "The generator smelled of gas when I got it. Please clean them before they go out."
+  },
+  {
+    "id": "c41",
+    "date": "2026-09-07",
+    "member_id": "m074",
+    "channel": "app",
+    "rating": 2,
+    "text": "Login took five attempts."
+  },
+  {
+    "id": "c42",
+    "date": "2026-09-14",
+    "member_id": "m058",
+    "channel": "email",
+    "rating": 2,
+    "text": "Balance showed 0 on my phone, the desk says I owe money. Who is right?"
+  },
+  {
+    "id": "c43",
+    "date": "2026-09-16",
+    "member_id": "m121",
+    "channel": "app",
+    "rating": 3,
+    "text": "I want an alert when the pressure washer is free. Checked the app every day for a week."
+  },
+  {
+    "id": "c44",
+    "date": "2026-09-17",
+    "member_id": "m070",
+    "channel": "card",
+    "rating": 4,
+    "text": "A short training session on the mitre saw would be popular."
+  },
+  {
+    "id": "c45",
+    "date": "2026-09-20",
+    "member_id": "m174",
+    "channel": "email",
+    "rating": 2,
+    "text": "The fee on my balance does not match what the desk told me. Different number on the app and on the screen at the desk."
+  },
+  {
+    "id": "c46",
+    "date": "2026-09-21",
+    "member_id": "m007",
+    "channel": "app",
+    "rating": 5,
+    "text": "Love this. More ladders."
+  },
+  {
+    "id": "c47",
+    "date": "2026-09-23",
+    "member_id": null,
+    "channel": "card",
+    "rating": 2,
+    "text": "Deposit too high for the tile cutter. Late charge too. Make up your minds."
+  },
+  {
+    "id": "c48",
+    "date": "2026-09-24",
+    "member_id": "m081",
+    "channel": "email",
+    "rating": 3,
+    "text": "Hi, how do I change my phone number?"
+  },
+  {
+    "id": "c49",
+    "date": "2026-10-01",
+    "member_id": "m162",
+    "channel": "card",
+    "rating": 3,
+    "text": "Can the hours match the farmers market? Busy Saturdays."
+  },
+  {
+    "id": "c50",
+    "date": "2026-10-04",
+    "member_id": null,
+    "channel": "card",
+    "rating": 4,
+    "text": "Why is there no wheelbarrow?"
+  },
+  {
+    "id": "c51",
+    "date": "2026-10-12",
+    "member_id": null,
+    "channel": "card",
+    "rating": 3,
+    "text": "Text me, not the app. I don't open the app."
+  },
+  {
+    "id": "c52",
+    "date": "2026-10-13",
+    "member_id": "m111",
+    "channel": "app",
+    "rating": 3,
+    "text": "Fine service. I would like to see who has the thing I need and when it is coming back."
+  },
+  {
+    "id": "c53",
+    "date": "2026-10-15",
+    "member_id": "m134",
+    "channel": "email",
+    "rating": 2,
+    "text": "The late charge email arrived a week after I returned the sander. Confusing."
+  },
+  {
+    "id": "c54",
+    "date": "2026-10-17",
+    "member_id": "m061",
+    "channel": "email",
+    "rating": 2,
+    "text": "Reminder emails go to spam. I never saw the 'due tomorrow' mail."
+  },
+  {
+    "id": "c55",
+    "date": "2026-10-19",
+    "member_id": null,
+    "channel": "card",
+    "rating": 3,
+    "text": "A lot of tools are in demand on Saturdays. I wish there were more to go around."
+  },
+  {
+    "id": "c56",
+    "date": "2026-10-20",
+    "member_id": "m145",
+    "channel": "app",
+    "rating": 1,
+    "text": "Rs 150 for being a day late on something I borrowed for free. RIDICULOUS."
+  },
+  {
+    "id": "c57",
+    "date": "2026-10-24",
+    "member_id": "m011",
+    "channel": "app",
+    "rating": 3,
+    "text": "why no push when the item I wanted is back in stock"
+  },
+  {
+    "id": "c58",
+    "date": "2026-10-25",
+    "member_id": "m165",
+    "channel": "app",
+    "rating": 1,
+    "text": "Charged 3 days late fee for a drill I brought back on the due day. THIS IS THE THIRD TIME. Fix it or I stop using this place."
+  },
+  {
+    "id": "c59",
+    "date": "2026-10-27",
+    "member_id": null,
+    "channel": "card",
+    "rating": 3,
+    "text": "Please keep Tuesday evenings open late like in spring."
+  },
+  {
+    "id": "c60",
+    "date": "2026-10-28",
+    "member_id": null,
+    "channel": "card",
+    "rating": null,
+    "text": "Would be nice to get a heads up if the person before me is running late. Waited 40 minutes."
+  },
+  {
+    "id": "c61",
+    "date": "2026-10-29",
+    "member_id": "m018",
+    "channel": "app",
+    "rating": null,
+    "text": "Too many notifications!! I get 4 pings for one booking. Turned them all off now."
+  }
+]
