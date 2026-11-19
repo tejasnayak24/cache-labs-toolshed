@@ -8,9 +8,11 @@ import { toolRoutes } from './routes/tools.js';
 import { reservationRoutes } from './routes/reservations.js';
 import { meRoutes } from './routes/me.js';
 import { staffRoutes } from './routes/staff.js';
+import { damageRoutes, ensureDamageSchema } from './routes/damage.js';
 
 export async function createApp({ dbFile, seed = true }) {
   const db = openDb(dbFile);
+  await ensureDamageSchema(db);
   if (seed) await seedIfEmpty(db);
 
   const router = createRouter();
@@ -20,6 +22,7 @@ export async function createApp({ dbFile, seed = true }) {
   reservationRoutes(router, context);
   meRoutes(router, context);
   staffRoutes(router, context);
+  damageRoutes(router, context);
 
   async function currentUser(req) {
     const header = req.headers.authorization || '';

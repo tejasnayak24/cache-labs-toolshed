@@ -3,7 +3,7 @@ import { balanceOf } from '../rules.js';
 
 export async function loadFees(db, memberId) {
   const rows = await db.all(
-    `SELECT f.id, f.reservation_id, f.amount_paise, f.waived, f.created_at,
+    `SELECT f.id, f.reservation_id, f.amount_paise, f.waived, f.kind, f.created_at,
             r.late_days, r.daily_fee_paise, r.deposit_paise
      FROM fees f JOIN reservations r ON r.id = f.reservation_id
      WHERE f.member_id = ? ORDER BY f.id`,
@@ -14,6 +14,7 @@ export async function loadFees(db, memberId) {
     reservationId: row.reservation_id,
     amountPaise: row.amount_paise,
     waived: row.waived === 1,
+    kind: row.kind,
     lateDays: row.late_days,
     dailyFeePaise: row.daily_fee_paise,
     depositPaise: row.deposit_paise,
@@ -43,7 +44,7 @@ export function meRoutes(router, { db }) {
     return {
       balancePaise,
       paidPaise,
-      fees: fees.map((f) => ({ id: f.id, reservationId: f.reservationId, amountPaise: f.amountPaise, waived: f.waived })),
+      fees: fees.map((f) => ({ id: f.id, reservationId: f.reservationId, amountPaise: f.amountPaise, waived: f.waived, kind: f.kind })),
     };
   });
 }
