@@ -26,7 +26,7 @@ export default function Balance() {
           {data.fees.length === 0 && <Empty>You have no late fees.</Empty>}
           {data.fees.map((f) => (
             <View key={f.id} style={ui.card}>
-              <Text style={ui.cardTitle}>Reservation #{f.reservationId}</Text>
+              <Text style={ui.cardTitle}>{f.kind === 'damage' ? 'Damage charge' : 'Late fee'} - reservation #{f.reservationId}</Text>
               <Text style={ui.muted}>{formatMoney(f.amountPaise)}{f.waived ? ' (waived)' : ''}</Text>
             </View>
           ))}
