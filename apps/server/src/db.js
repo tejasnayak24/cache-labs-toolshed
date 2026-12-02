@@ -71,6 +71,21 @@ CREATE INDEX IF NOT EXISTS availability_watches_active
   ON availability_watches(tool_id, status, start_day, end_day);
 CREATE INDEX IF NOT EXISTS availability_watches_member
   ON availability_watches(member_id, status);
+CREATE TABLE IF NOT EXISTS waitlist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tool_id TEXT NOT NULL REFERENCES tools(id),
+  member_id TEXT NOT NULL REFERENCES users(id),
+  start_day TEXT NOT NULL,
+  end_day TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('waiting', 'offered', 'accepted', 'declined', 'expired', 'left')),
+  created_at TEXT NOT NULL,
+  offer_expires_at TEXT,
+  reservation_id INTEGER REFERENCES reservations(id)
+);
+CREATE INDEX IF NOT EXISTS waitlist_queue ON waitlist(tool_id, status, created_at, id);
+CREATE INDEX IF NOT EXISTS waitlist_member ON waitlist(member_id, created_at, id);
+CREATE UNIQUE INDEX IF NOT EXISTS waitlist_active_member_range
+  ON waitlist(member_id, tool_id, start_day, end_day) WHERE status IN ('waiting', 'offered');
 CREATE TABLE IF NOT EXISTS payments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   member_id TEXT NOT NULL REFERENCES users(id),

@@ -144,8 +144,17 @@ All calls and answers are JSON. Send the token from login as `Authorization: Bea
 | `GET /api/staff/availability-watches` | staff | Lists active watches grouped by tool/date range |
 | `POST /api/staff/availability-watches/:id/handle` | staff | Marks a watch handled |
 | `POST /api/staff/availability-watches/:id/close` | staff | Closes a watch |
+| `POST /api/tools/:id/waitlist` with `{ start, end }` | member | Joins the FIFO waitlist for an unavailable range; returns `{ id, position }` |
+| `GET /api/me/waitlist` | member | Lists own waitlist entries and live offer expiry |
+| `POST /api/waitlist/:id/accept` | member (own) | Accepts a live offer and creates a reservation |
+| `POST /api/waitlist/:id/decline` | member (own) | Declines a live offer and passes it on |
+| `DELETE /api/waitlist/:id` | member (own) | Leaves an active waitlist entry |
+| `GET /api/staff/waitlist?toolId=` | staff | Lists active waitlist entries in FIFO order, optionally filtered by tool |
+| `DELETE /api/staff/waitlist/:id` | staff | Removes an active waitlist entry |
 
 Reservation status goes `booked`, then `collected`, then `returned`. A `booked` reservation can also become `cancelled`.
+
+Waitlist entries use `waiting`, `offered`, `accepted`, `declined`, `expired` and `left` statuses. Offers hold one unit over the complete requested range for two hours. Expiry and promotion are processed on relevant API requests because the server has no background job system.
 
 ## Files that matter
 

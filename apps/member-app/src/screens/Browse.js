@@ -37,6 +37,39 @@ function WatchForm({ tool }) {
   );
 }
 
+function WaitlistForm({ tool }) {
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [problem, setProblem] = useState('');
+
+  async function submit() {
+    setBusy(true);
+    setNotice('');
+    setProblem('');
+    try {
+      const result = await api('POST', `/api/tools/${tool.id}/waitlist`, { start, end: end || start });
+      setNotice(`Joined the waitlist at position ${result.position}.`);
+    } catch (err) {
+      setProblem(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={{ marginTop: 8 }}>
+      <Text style={ui.muted}>Join when every unit is booked for these dates.</Text>
+      <TextInput style={[ui.input, { marginTop: 6 }]} placeholder="Start date" value={start} onChangeText={setStart} />
+      <TextInput style={[ui.input, { marginTop: 6 }]} placeholder="End date (optional)" value={end} onChangeText={setEnd} />
+      {notice ? <Text style={ui.notice}>{notice}</Text> : null}
+      {problem ? <Text style={ui.error}>{problem}</Text> : null}
+      <Button primary label={busy ? 'Joining...' : 'Join waitlist'} disabled={!start || busy} onPress={submit} />
+    </View>
+  );
+}
+
 function Reserve({ tool, onReserved }) {
   const { loading, error, data, reload } = useLoad(() => api('GET', `/api/tools/${tool.id}/availability`), [tool.id]);
   const [start, setStart] = useState(null);
@@ -110,6 +143,7 @@ export default function Browse({ onReserved }) {
   const { loading, error, data, reload } = useLoad(() => api('GET', '/api/tools'));
   const [openId, setOpenId] = useState(null);
   const [watchId, setWatchId] = useState(null);
+  const [waitlistId, setWaitlistId] = useState(null);
 
   return (
     <ScrollView>
@@ -127,6 +161,8 @@ export default function Browse({ onReserved }) {
           {openId === t.id && <Reserve tool={t} onReserved={onReserved} />}
           <Button label={watchId === t.id ? 'Close watch form' : 'Watch unavailable dates'} onPress={() => setWatchId(watchId === t.id ? null : t.id)} />
           {watchId === t.id && <WatchForm tool={t} />}
+          <Button label={waitlistId === t.id ? 'Close waitlist form' : 'Join waitlist'} onPress={() => setWaitlistId(waitlistId === t.id ? null : t.id)} />
+          {waitlistId === t.id && <WaitlistForm tool={t} />}
         </View>
       ))}
     </ScrollView>

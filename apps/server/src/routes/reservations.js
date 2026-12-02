@@ -4,6 +4,7 @@ import {
   MAX_ACTIVE_RESERVATIONS, eachDay, isClosed, isValidDay, lateDays, lateFee,
 } from '../rules.js';
 import { refreshWatchAvailability } from '../availability.js';
+import { refreshWaitlist } from './waitlist.js';
 
 const ACTIVE = "('booked', 'collected')";
 
@@ -29,6 +30,7 @@ export function reservationRoutes(router, { db }) {
       if (isClosed(day)) throw badRequest(`The library is closed on ${day}, so a reservation cannot start or end on it.`);
     }
 
+    await db.tx((t) => refreshWaitlist(t, now, toolId));
     const id = await db.tx(async (t) => {
       const tool = await t.get('SELECT * FROM tools WHERE id = ?', [toolId]);
       if (!tool) throw notFound('There is no such tool.');
@@ -42,8 +44,14 @@ export function reservationRoutes(router, { db }) {
          WHERE tool_id = ? AND status IN ${ACTIVE} AND start_day <= ? AND end_day >= ?`,
         [tool.id, end, start],
       );
+      const offers = await t.all(
+        `SELECT start_day, end_day FROM waitlist
+         WHERE tool_id = ? AND status = 'offered' AND offer_expires_at > ? AND start_day <= ? AND end_day >= ?`,
+        [tool.id, now.toISOString(), end, start],
+      );
+      const occupied = taken.concat(offers);
       for (const day of eachDay(start, end)) {
-        const used = taken.filter((r) => r.start_day <= day && r.end_day >= day).length;
+        const used = occupied.filter((r) => r.start_day <= day && r.end_day >= day).length;
         if (used >= tool.units) throw conflict('No unit of this tool is free for all of those days.');
       }
       const result = await t.run(
@@ -51,6 +59,7 @@ export function reservationRoutes(router, { db }) {
          VALUES (?, ?, ?, ?, 'booked', ?, ?, ?)`,
         [tool.id, user.id, start, end, tool.deposit_paise, tool.daily_fee_paise, now.toISOString()],
       );
+      await refreshWaitlist(t, now, tool.id);
       await refreshWatchAvailability(t, tool.id, now);
       return result.lastInsertRowid;
     });
@@ -70,6 +79,7 @@ export function reservationRoutes(router, { db }) {
       const result = await t.run(
         "UPDATE reservations SET status = 'cancelled' WHERE id = ? AND status = 'booked'", [row.id]);
       if (result.changes === 0) throw conflict('Only a reservation that has not been collected can be cancelled.');
+      await refreshWaitlist(t, now, row.tool_id);
       await refreshWatchAvailability(t, row.tool_id, now);
     });
     return reservationJson(await loadReservation(db, row.id));
@@ -117,6 +127,7 @@ export function reservationRoutes(router, { db }) {
           [row.id, row.member_id, fee, now.toISOString()],
         );
       }
+      await refreshWaitlist(t, now, row.tool_id);
       await refreshWatchAvailability(t, row.tool_id, now);
       return { row: { ...row, status: 'returned', returned_at: now.toISOString(), late_days: days }, fee };
     });
