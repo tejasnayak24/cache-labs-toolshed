@@ -115,6 +115,45 @@ function ReportForm({ reservations, onFiled }) {
   );
 }
 
+function DisputeForm({ report, onDisputed }) {
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  const deadline = Date.parse(report.settledAt) + 7 * 24 * 60 * 60 * 1000;
+
+  async function submit() {
+    if (busy) return;
+    setProblem('');
+    if (!reason.trim()) return setProblem('Please explain why you are disputing the charge.');
+    setBusy(true);
+    try {
+      await api('POST', `/api/damage-reports/${report.id}/dispute`, { reason: reason.trim() });
+      setReason('');
+      onDisputed();
+    } catch (err) {
+      setProblem(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (Date.now() > deadline) return <Text style={ui.muted}>The 7-day dispute period has ended.</Text>;
+  return (
+    <View style={{ marginTop: 8 }}>
+      <TextInput
+        style={[ui.input, { minHeight: 60 }]}
+        multiline
+        placeholder="Why are you disputing this charge?"
+        value={reason}
+        onChangeText={setReason}
+        maxLength={1000}
+      />
+      {problem ? <Text style={[ui.error, { marginTop: 6 }]}>{problem}</Text> : null}
+      <Button primary label={busy ? 'Sending...' : 'Dispute charge'} disabled={busy} onPress={submit} />
+    </View>
+  );
+}
+
 export default function DamageReports() {
   const mine = useLoad(() => api('GET', '/api/me/damage-reports'));
   const reservations = useLoad(() => api('GET', '/api/me/reservations'));
@@ -124,6 +163,11 @@ export default function DamageReports() {
     setNotice('Report sent. Staff will look at it.');
     mine.reload();
     reservations.reload();
+  }
+
+  function disputed() {
+    setNotice('Your dispute was sent to staff.');
+    mine.reload();
   }
 
   const loading = mine.loading || reservations.loading;
@@ -151,6 +195,11 @@ export default function DamageReports() {
           <Text style={ui.muted}>
             {r.status === 'open' ? 'Waiting for staff.' : `Settled. Charge: ${formatMoney(r.chargePaise)}.`}
           </Text>
+          {r.disputed ? (
+            <Text style={ui.muted}>Dispute submitted: {r.disputeReason}</Text>
+          ) : r.status === 'settled' ? (
+            <DisputeForm report={r} onDisputed={disputed} />
+          ) : null}
         </View>
       ))}
     </ScrollView>

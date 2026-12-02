@@ -8,12 +8,13 @@ import { toolRoutes } from './routes/tools.js';
 import { reservationRoutes } from './routes/reservations.js';
 import { meRoutes } from './routes/me.js';
 import { staffRoutes } from './routes/staff.js';
-import { damageRoutes, ensureDamageSchema } from './routes/damage.js';
+import { damageRoutes, ensureDamageSchema, removeOldPhotos } from './routes/damage.js';
 
 export async function createApp({ dbFile, seed = true }) {
   const db = openDb(dbFile);
   await ensureDamageSchema(db);
   if (seed) await seedIfEmpty(db);
+  await removeOldPhotos(db, new Date());
 
   const router = createRouter();
   const context = { db };

@@ -85,25 +85,37 @@ export function reservationRoutes(router, { db }) {
   });
 
   router.add('POST', '/api/reservations/:id/return', { auth: 'any' }, async ({ params, user, now }) => {
-    const row = await loadReservation(db, params.id);
-    mustBeVisible(row, user);
-    if (row.status === 'cancelled') throw conflict('This reservation was cancelled.');
-    if (row.status === 'booked') throw conflict('This tool has not been collected yet.');
+    const result = await db.tx(async (t) => {
+      const row = /^\d+$/.test(String(params.id))
+        ? await t.get(`${RESERVATION_SELECT} WHERE r.id = ?`, [Number(params.id)])
+        : undefined;
+      if (!row) throw notFound('There is no such reservation.');
+      mustBeVisible(row, user);
+      if (row.status === 'cancelled') throw conflict('This reservation was cancelled.');
+      if (row.status === 'booked') throw conflict('This tool has not been collected yet.');
+      if (row.status === 'returned') return { row, fee: 0 };
 
-    const days = lateDays({ end: row.end_day, returnedAt: now });
-    const fee = lateFee({
-      end: row.end_day, returnedAt: now, dailyFeePaise: row.daily_fee_paise, depositPaise: row.deposit_paise,
-    });
-    await db.run(
-      "UPDATE reservations SET status = 'returned', returned_at = ?, late_days = ? WHERE id = ?",
-      [now.toISOString(), days, row.id],
-    );
-    if (fee > 0) {
-      await db.run(
-        'INSERT INTO fees (reservation_id, member_id, amount_paise, waived, created_at) VALUES (?, ?, ?, 0, ?)',
-        [row.id, row.member_id, fee, now.toISOString()],
+      const days = lateDays({ end: row.end_day, returnedAt: now });
+      const calculatedFee = lateFee({
+        end: row.end_day, returnedAt: now, dailyFeePaise: row.daily_fee_paise, depositPaise: row.deposit_paise,
+      });
+      const fees = await t.get(
+        'SELECT COALESCE(SUM(CASE WHEN waived = 0 THEN amount_paise ELSE 0 END), 0) AS total FROM fees WHERE reservation_id = ?',
+        [row.id],
       );
-    }
-    return { reservation: reservationJson(await loadReservation(db, row.id)), feePaise: fee };
+      const fee = Math.min(calculatedFee, Math.max(0, row.deposit_paise - fees.total));
+      await t.run(
+        "UPDATE reservations SET status = 'returned', returned_at = ?, late_days = ? WHERE id = ?",
+        [now.toISOString(), days, row.id],
+      );
+      if (fee > 0) {
+        await t.run(
+          'INSERT INTO fees (reservation_id, member_id, amount_paise, waived, created_at) VALUES (?, ?, ?, 0, ?)',
+          [row.id, row.member_id, fee, now.toISOString()],
+        );
+      }
+      return { row: { ...row, status: 'returned', returned_at: now.toISOString(), late_days: days }, fee };
+    });
+    return { reservation: reservationJson(result.row), feePaise: result.fee };
   });
 }

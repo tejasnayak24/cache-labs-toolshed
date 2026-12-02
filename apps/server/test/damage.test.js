@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createApp } from '../src/app.js';
 import { startServer, client, memberEmail, staffEmail } from './helpers.js';
 import { addDays, weekday } from '../src/rules.js';
 
@@ -10,7 +14,7 @@ test.before(async () => {
   srv = await startServer();
   api = client(srv.base);
   staff = await api.login(staffEmail('s01'));
-  for (const id of ['m001', 'm002', 'm003', 'm004', 'm005', 'm006', 'm007', 'm008']) {
+  for (const id of ['m001', 'm002', 'm003', 'm004', 'm005', 'm006', 'm007', 'm008', 'm009']) {
     tokens[id] = await api.login(memberEmail(id));
   }
 });
@@ -115,6 +119,17 @@ test('a member reads their own report and staff read any', async () => {
   const own = await api.call('GET', `/api/damage-reports/${created.body.id}`, { token: tokens.m008 });
   assert.equal(own.status, 200);
   assert.equal(own.body.note, 'The cord is frayed.');
+  const otherMember = await api.call(
+  'GET',
+  `/api/damage-reports/${created.body.id}`,
+  { token: tokens.m007 }
+  );
+
+  assert.equal(
+  otherMember.status,
+  404,
+  'A member must not read another member report'
+  );
   const asStaff = await api.call('GET', `/api/damage-reports/${created.body.id}`, { token: staff });
   assert.equal(asStaff.status, 200);
   assert.equal((await api.call('GET', '/api/damage-reports/999999', { token: staff })).status, 404);
@@ -157,6 +172,50 @@ test('a charge above the deposit is refused', async () => {
   assert.equal(still.body.status, 'open');
   const exact = await settle(created.body.id, 40000);
   assert.equal(exact.status, 200);
+});
+
+test('late fees and damage charges share the deposit cap', async () => {
+  const loan = await collectedLoan('m009');
+  const returned = await api.call('POST', `/api/reservations/${loan.id}/return`, {
+    token: tokens.m009, now: `${addDays(loan.end, 1)}T00:00:00Z`,
+  });
+  assert.equal(returned.status, 200);
+  assert.equal(returned.body.feePaise, 4000);
+  const created = await report(loan);
+  assert.equal((await settle(created.body.id, 36001)).status, 400);
+  assert.equal((await settle(created.body.id, 36000)).status, 200);
+  assert.equal((await api.call('GET', '/api/me/balance', { token: tokens.m009 })).body.fees
+    .filter((fee) => fee.reservationId === loan.id && !fee.waived)
+    .reduce((sum, fee) => sum + fee.amountPaise, 0), 40000);
+});
+
+test('late fees respect an existing damage charge and repeated returns add nothing', async () => {
+  const loan = await collectedLoan('m009');
+  const created = await report(loan);
+  assert.equal((await settle(created.body.id, 36000)).status, 200);
+  const returned = await api.call('POST', `/api/reservations/${loan.id}/return`, {
+    token: tokens.m009, now: `${addDays(loan.end, 1)}T00:00:00Z`,
+  });
+  assert.equal(returned.status, 200);
+  assert.equal(returned.body.feePaise, 4000);
+  const repeated = await api.call('POST', `/api/reservations/${loan.id}/return`, {
+    token: tokens.m009, now: `${addDays(loan.end, 2)}T00:00:00Z`,
+  });
+  assert.equal(repeated.status, 200);
+  assert.equal(repeated.body.feePaise, 0);
+});
+
+test('waived fees do not consume the damage charge cap', async () => {
+  const loan = await collectedLoan('m009');
+  const returned = await api.call('POST', `/api/reservations/${loan.id}/return`, {
+    token: tokens.m009, now: `${addDays(loan.end, 1)}T00:00:00Z`,
+  });
+  assert.equal(returned.body.feePaise, 4000);
+  const fees = (await api.call('GET', '/api/me/balance', { token: tokens.m009 })).body.fees;
+  const lateFeeRow = fees.find((fee) => fee.reservationId === loan.id && fee.kind === 'late');
+  assert.equal((await api.call('POST', `/api/staff/fees/${lateFeeRow.id}/waive`, { token: staff })).status, 200);
+  const created = await report(loan);
+  assert.equal((await settle(created.body.id, 40000)).status, 200);
 });
 
 test('a charge must be a whole number of paise, zero or more', async () => {
@@ -228,6 +287,34 @@ test('the photo is removed 30 days after settlement', async () => {
   assert.equal(later.body.photo, null);
 });
 
+test('startup cleanup removes an old settled photo without a report read', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'toolshed-photo-cleanup-'));
+  const dbFile = path.join(dir, 'test.db');
+  const oldSettlement = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString();
+  const first = await createApp({ dbFile, seed: true });
+  try {
+    const reservation = await first.db.get("SELECT id, member_id FROM reservations WHERE status = 'returned' LIMIT 1");
+    await first.db.run(
+      `INSERT INTO damage_reports
+       (reservation_id, member_id, note, photo, status, charge_paise, settled_at, created_at)
+       VALUES (?, ?, ?, ?, 'settled', ?, ?, ?)`,
+      [reservation.id, reservation.member_id, 'Old photo', PHOTO, 100, oldSettlement, oldSettlement],
+    );
+  } finally {
+    await first.db.close();
+  }
+
+  const second = await createApp({ dbFile, seed: false });
+  try {
+    const cleaned = await second.db.get('SELECT photo, photo_removed_at FROM damage_reports ORDER BY id DESC LIMIT 1');
+    assert.equal(cleaned.photo, null);
+    assert.ok(cleaned.photo_removed_at);
+  } finally {
+    await second.db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('a report that is not settled keeps its photo', async () => {
   const loan = await collectedLoan('m002');
   const created = await report(loan);
@@ -241,10 +328,74 @@ test('a member can dispute a settled report within 7 days', async () => {
   const created = await report(loan);
   const settledAt = `${addDays(loan.end, 1)}T10:00:00Z`;
   await settle(created.body.id, 2500, settledAt);
+  const balanceBefore = await balanceOf('m003');
   const res = await api.call('POST', `/api/damage-reports/${created.body.id}/dispute`, {
     token: tokens.m003, body: { reason: 'The drill was already damaged when I collected it.' },
     now: `${addDays(loan.end, 3)}T10:00:00Z`,
   });
-  assert.ok(res);
-  assert.ok(res.body);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.disputed, true);
+  assert.equal(res.body.disputeReason, 'The drill was already damaged when I collected it.');
+  assert.equal(await balanceOf('m003'), balanceBefore);
+  const staffReports = await api.call('GET', '/api/staff/damage-reports?status=settled', { token: staff });
+  const staffReport = staffReports.body.find((r) => r.id === created.body.id);
+  assert.equal(staffReport.disputed, true);
+  assert.equal(staffReport.disputeReason, res.body.disputeReason);
+});
+
+test('a dispute is rejected after seven days', async () => {
+  const loan = await collectedLoan('m004');
+  const created = await report(loan);
+  const settledAt = `${addDays(loan.end, 1)}T10:00:00Z`;
+  await settle(created.body.id, 2500, settledAt);
+  const res = await api.call('POST', `/api/damage-reports/${created.body.id}/dispute`, {
+    token: tokens.m004, body: { reason: 'This charge is not mine.' },
+    now: `${addDays(loan.end, 9)}T10:00:00Z`,
+  });
+  assert.equal(res.status, 409);
+});
+
+test('a dispute reason longer than 1000 characters is rejected', async () => {
+  const loan = await collectedLoan('m009');
+  const created = await report(loan);
+  await settle(created.body.id, 2500, `${addDays(loan.end, 1)}T10:00:00Z`);
+  const res = await api.call('POST', `/api/damage-reports/${created.body.id}/dispute`, {
+    token: tokens.m009, body: { reason: 'x'.repeat(1001) },
+    now: `${addDays(loan.end, 2)}T10:00:00Z`,
+  });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.error, 'The dispute reason can be at most 1000 characters.');
+});
+
+test('a member cannot dispute another member report', async () => {
+  const loan = await collectedLoan('m005');
+  const created = await report(loan);
+  await settle(created.body.id, 2500, `${addDays(loan.end, 1)}T10:00:00Z`);
+  const res = await api.call('POST', `/api/damage-reports/${created.body.id}/dispute`, {
+    token: tokens.m006, body: { reason: 'This charge is not mine.' },
+    now: `${addDays(loan.end, 2)}T10:00:00Z`,
+  });
+  assert.equal(res.status, 404);
+});
+
+test('an unsettled report cannot be disputed', async () => {
+  const loan = await collectedLoan('m007');
+  const created = await report(loan);
+  const res = await api.call('POST', `/api/damage-reports/${created.body.id}/dispute`, {
+    token: tokens.m007, body: { reason: 'This charge is not mine.' },
+    now: `${addDays(loan.end, 2)}T10:00:00Z`,
+  });
+  assert.equal(res.status, 409);
+});
+
+test('a report cannot be disputed twice', async () => {
+  const loan = await collectedLoan('m008');
+  const created = await report(loan);
+  const settledAt = `${addDays(loan.end, 1)}T10:00:00Z`;
+  await settle(created.body.id, 2500, settledAt);
+  const request = (reason) => api.call('POST', `/api/damage-reports/${created.body.id}/dispute`, {
+    token: tokens.m008, body: { reason }, now: `${addDays(loan.end, 2)}T10:00:00Z`,
+  });
+  assert.equal((await request('The charge is incorrect.')).status, 200);
+  assert.equal((await request('I want to change my reason.')).status, 409);
 });
