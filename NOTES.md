@@ -10,13 +10,15 @@ AI assistance was used to inspect the repository, calculate the dataset findings
 
 ## Limitations and assumptions
 
-- Availability watches are updated after reservation cancellation and return. They are not an automatic reservation, hold, SMS, or push notification.
+- Availability watches are reconciled after new reservations, cancellations, and returns. They are not an automatic reservation, hold, SMS, or push notification.
 - The member app uses date text fields in the existing browser-friendly UI rather than adding a new date-picker dependency.
 - The staff demand queue shows active requests grouped by exact tool and date range. Staff handling is a manual close/handled action.
 
 ## Testing
 
-- `node --test apps/server/test/availability-watches.test.js`: 7 passed, 0 failed.
-- `npm test` from the repository root: server 51 passed, portal 6 passed, member app 3 passed.
-- The E2E journey assertion passed, but the existing Windows cleanup hook failed with `EPERM` while removing its temporary directory. This is a test-environment cleanup error, not an application assertion failure.
+- Availability-watch focused tests: 8 passed, 0 failed.
+- Full server tests: 52 passed, 0 failed.
+- Portal tests: 6 passed, 0 failed.
+- Member app tests: 3 passed, 0 failed.
+- The E2E journey assertion passed, but the existing Windows `test.after` cleanup hook failed with `EPERM` while removing its temporary directory. This is a test-environment cleanup error after the passing journey assertion, not an application assertion failure.
 - `git diff --check`: passed.
