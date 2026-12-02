@@ -8,6 +8,11 @@ test('balance adds up fees that are not waived', () => {
   assert.equal(computeBalance(fees, 0), 8000);
 });
 
+test('waived fees do not contribute to the member balance', () => {
+  const fees = [{ amountPaise: 5000, waived: false }, { amountPaise: 3000, waived: true }];
+  assert.equal(computeBalance(fees, 0), 5000);
+});
+
 test('payments reduce the balance and it stops at zero', () => {
   const fees = [{ amountPaise: 5000, waived: false }];
   assert.equal(computeBalance(fees, 2000), 3000);
