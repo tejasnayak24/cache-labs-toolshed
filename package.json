@@ -8,6 +8,7 @@
     "setup": "node scripts/setup.mjs",
     "start": "node scripts/start.mjs",
     "test": "node scripts/test.mjs",
-    "seed": "node apps/server/src/seed.js"
+    "seed": "node apps/server/src/seed.js",
+    "analyze:part3": "node scripts/analyze-part3.mjs"
   }
 }

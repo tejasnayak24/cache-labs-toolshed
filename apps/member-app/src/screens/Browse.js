@@ -1,8 +1,41 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, TextInput } from 'react-native';
 import { api } from '../api';
 import { formatDay, formatMoney } from '../format';
 import { Button, Empty, ErrorBox, Loading, colors, ui, useLoad } from '../ui';
+
+function WatchForm({ tool }) {
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [problem, setProblem] = useState('');
+
+  async function submit() {
+    setBusy(true);
+    setNotice('');
+    setProblem('');
+    try {
+      await api('POST', `/api/tools/${tool.id}/availability-watches`, { start, end: end || start });
+      setNotice('Watch created. We will show it when the dates become available.');
+    } catch (err) {
+      setProblem(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={{ marginTop: 8 }}>
+      <Text style={ui.muted}>Request dates in YYYY-MM-DD format when no unit is free.</Text>
+      <TextInput style={[ui.input, { marginTop: 6 }]} placeholder="Start date" value={start} onChangeText={setStart} />
+      <TextInput style={[ui.input, { marginTop: 6 }]} placeholder="End date (optional)" value={end} onChangeText={setEnd} />
+      {notice ? <Text style={ui.notice}>{notice}</Text> : null}
+      {problem ? <Text style={ui.error}>{problem}</Text> : null}
+      <Button primary label={busy ? 'Saving...' : 'Notify me'} disabled={!start || busy} onPress={submit} />
+    </View>
+  );
+}
 
 function Reserve({ tool, onReserved }) {
   const { loading, error, data, reload } = useLoad(() => api('GET', `/api/tools/${tool.id}/availability`), [tool.id]);
@@ -76,6 +109,7 @@ function Reserve({ tool, onReserved }) {
 export default function Browse({ onReserved }) {
   const { loading, error, data, reload } = useLoad(() => api('GET', '/api/tools'));
   const [openId, setOpenId] = useState(null);
+  const [watchId, setWatchId] = useState(null);
 
   return (
     <ScrollView>
@@ -91,6 +125,8 @@ export default function Browse({ onReserved }) {
           </Text>
           <Button label={openId === t.id ? 'Close' : 'Reserve'} onPress={() => setOpenId(openId === t.id ? null : t.id)} />
           {openId === t.id && <Reserve tool={t} onReserved={onReserved} />}
+          <Button label={watchId === t.id ? 'Close watch form' : 'Watch unavailable dates'} onPress={() => setWatchId(watchId === t.id ? null : t.id)} />
+          {watchId === t.id && <WatchForm tool={t} />}
         </View>
       ))}
     </ScrollView>

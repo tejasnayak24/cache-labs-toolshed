@@ -138,6 +138,12 @@ All calls and answers are JSON. Send the token from login as `Authorization: Bea
 | `GET /api/staff/reservations?status=` | staff | Reservations, optional status filter |
 | `POST /api/staff/fees/:id/waive` | staff | Waives one fee |
 | `POST /api/staff/members/:id/payments` with `{ amountPaise }` | staff | Records a payment |
+| `POST /api/tools/:id/availability-watches` with `{ start, end }` | member | Watches an unavailable tool/date range |
+| `GET /api/me/availability-watches` | member | Lists my active availability watches |
+| `POST /api/availability-watches/:id/close` | member (own) | Closes my availability watch |
+| `GET /api/staff/availability-watches` | staff | Lists active watches grouped by tool/date range |
+| `POST /api/staff/availability-watches/:id/handle` | staff | Marks a watch handled |
+| `POST /api/staff/availability-watches/:id/close` | staff | Closes a watch |
 
 Reservation status goes `booked`, then `collected`, then `returned`. A `booked` reservation can also become `cancelled`.
 
@@ -155,3 +161,13 @@ Reservation status goes `booked`, then `collected`, then `returned`. A `booked` 
 ## Branches
 
 `main` is the app as it is today. A teammate's branch, `damage-reports`, is also in the repository. Issue 4 explains it.
+
+## Part 3 analysis
+
+The six-month proposal analysis can be reproduced from the repository root with:
+
+```
+npm run analyze:part3
+```
+
+It reads `data/bookings.csv` and `data/comments.json` and prints the booking period, status totals, Saturday demand, availability-comment count and the highest booking rates per tool unit.
