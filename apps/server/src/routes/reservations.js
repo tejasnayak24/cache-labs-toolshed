@@ -51,6 +51,7 @@ export function reservationRoutes(router, { db }) {
          VALUES (?, ?, ?, ?, 'booked', ?, ?, ?)`,
         [tool.id, user.id, start, end, tool.deposit_paise, tool.daily_fee_paise, now.toISOString()],
       );
+      await refreshWatchAvailability(t, tool.id, now);
       return result.lastInsertRowid;
     });
     return { status: 201, body: reservationJson(await loadReservation(db, id)) };

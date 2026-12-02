@@ -19,16 +19,22 @@ export async function rangeIsAvailable(db, tool, from, to) {
 
 export async function refreshWatchAvailability(db, toolId, now) {
   const watches = await db.all(
-    "SELECT id, start_day, end_day FROM availability_watches WHERE tool_id = ? AND status = 'watching'",
+    "SELECT id, start_day, end_day, status FROM availability_watches WHERE tool_id = ? AND status IN ('watching', 'available')",
     [toolId],
   );
   const tool = await db.get('SELECT id, units FROM tools WHERE id = ?', [toolId]);
   if (!tool) return;
   for (const watch of watches) {
-    if (await rangeIsAvailable(db, tool, watch.start_day, watch.end_day)) {
+    const available = await rangeIsAvailable(db, tool, watch.start_day, watch.end_day);
+    if (available && watch.status === 'watching') {
       await db.run(
         "UPDATE availability_watches SET status = 'available', available_at = ? WHERE id = ? AND status = 'watching'",
         [now.toISOString(), watch.id],
+      );
+    } else if (!available && watch.status === 'available') {
+      await db.run(
+        "UPDATE availability_watches SET status = 'watching', available_at = NULL WHERE id = ? AND status = 'available'",
+        [watch.id],
       );
     }
   }

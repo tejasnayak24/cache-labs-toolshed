@@ -117,6 +117,24 @@ test('returning a collected reservation marks matching watches available', async
   assert.equal(mine.body[0].status, 'available');
 });
 
+test('a new reservation reverts an available watch to watching', async () => {
+  const dates = range(16);
+  const reservation = await reserve('m005', dates, 't11');
+  const created = await watch('m006', dates, 't11');
+  assert.equal(created.status, 201);
+
+  await api.call('POST', `/api/reservations/${reservation.id}/cancel`, { token: members.m005 });
+  const available = await api.call('GET', '/api/me/availability-watches', { token: members.m006 });
+  assert.equal(available.body[0].status, 'available');
+  assert.ok(available.body[0].availableAt);
+
+  const replacement = await reserve('m001', dates, 't11');
+  assert.ok(replacement.id);
+  const unavailable = await api.call('GET', '/api/me/availability-watches', { token: members.m006 });
+  assert.equal(unavailable.body[0].status, 'watching');
+  assert.equal(unavailable.body[0].availableAt, null);
+});
+
 test('staff can view grouped demand and handle or close requests', async () => {
   const firstDates = range(10);
   const secondDates = range(12);
