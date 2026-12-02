@@ -2,6 +2,7 @@ import { badRequest, notFound } from '../http.js';
 import { addDays, daysBetween, isClosed, isValidDay, libraryDay } from '../rules.js';
 import { toolJson } from '../format.js';
 import { availabilityFor } from '../availability.js';
+import { refreshWaitlist } from './waitlist.js';
 
 export function toolRoutes(router, { db }) {
   router.add('GET', '/api/tools', { auth: 'any' }, async () => {
@@ -16,6 +17,7 @@ export function toolRoutes(router, { db }) {
     const to = query.get('to') || addDays(from, 13);
     if (!isValidDay(from) || !isValidDay(to) || from > to) throw badRequest('Please give a valid from and to date.');
     if (daysBetween(from, to) > 92) throw badRequest('Please ask for at most 93 days at a time.');
-    return (await availabilityFor(db, tool, from, to)).map((day) => ({ ...day, closed: isClosed(day.date) }));
+    await db.tx((t) => refreshWaitlist(t, now, tool.id));
+    return (await availabilityFor(db, tool, from, to, now)).map((day) => ({ ...day, closed: isClosed(day.date) }));
   });
 }

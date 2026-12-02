@@ -57,7 +57,7 @@ export function availabilityWatchRoutes(router, { db }) {
     const id = await db.tx(async (t) => {
       const tool = await t.get('SELECT id, units FROM tools WHERE id = ?', [params.id]);
       if (!tool) throw notFound('There is no such tool.');
-      if (await rangeIsAvailable(t, tool, start, end)) {
+      if (await rangeIsAvailable(t, tool, start, end, now)) {
         throw conflict('A unit is already available for those dates.');
       }
       const duplicate = await t.get(

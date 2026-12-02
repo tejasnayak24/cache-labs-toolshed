@@ -10,6 +10,7 @@ import { meRoutes } from './routes/me.js';
 import { staffRoutes } from './routes/staff.js';
 import { damageRoutes, ensureDamageSchema, removeOldPhotos } from './routes/damage.js';
 import { availabilityWatchRoutes } from './routes/availabilityWatches.js';
+import { waitlistRoutes } from './routes/waitlist.js';
 
 export async function createApp({ dbFile, seed = true }) {
   const db = openDb(dbFile);
@@ -26,6 +27,7 @@ export async function createApp({ dbFile, seed = true }) {
   staffRoutes(router, context);
   damageRoutes(router, context);
   availabilityWatchRoutes(router, context);
+  waitlistRoutes(router, context);
 
   async function currentUser(req) {
     const header = req.headers.authorization || '';
