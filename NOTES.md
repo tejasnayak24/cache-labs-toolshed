@@ -34,24 +34,48 @@ I reviewed generated changes, checked implementation behaviour against the requi
 
 The concrete AI mistake was in an earlier waitlist implementation: offer expiry and acceptance validation were processed within the same transaction. If a later validation failed, the transaction could roll back the expiry changes. I identified this, separated expiry processing into its own committed transaction before acceptance validation, and added a regression test covering the case.
 
+
 ## Testing
 
-### Task 3 results
+### Task 1 – Late fees and balances
 
-- Availability-watch focused tests: 8 passed, 0 failed.
-- Full server tests at that stage: 52 passed, 0 failed.
-- Portal tests: 6 passed, 0 failed.
-- Member app tests: 3 passed, 0 failed.
+- Focused tests added: 3 — two server rule tests for the library-day boundary and closed-day late-fee calculation, plus one member-app balance test for waived fees.
+- Final focused verification: 50 passed, 0 failed.
+- Full suites at that stage: server 54 passed, portal 6 passed, and member app 4 passed.
+- E2E functional journey assertion passed. The Windows cleanup hook reported an `EPERM` error while removing its temporary directory.
+- GitHub Actions test check passed.
 
-### Task 2 final results
+### Task 2 – Waitlist
 
 - Waitlist-focused server tests: 18 passed, 0 failed.
 - Full server tests: 72 passed, 0 failed.
 - Portal tests: 8 passed, 0 failed.
 - Member app tests: 6 passed, 0 failed.
 - Portal production build passed.
-- The functional E2E journey assertion passed.
-- The overall `npm test` command exited with code 1 only because the Windows E2E `test.after` cleanup hook encountered `EPERM` while removing its temporary directory. The functional assertion passed; the cleanup error caused the overall command to exit with code 1, so the entire `npm test` command is not being claimed as passed.
+- E2E functional journey assertion passed.
+- The overall `npm test` command exited with code 1 because the Windows E2E `test.after` cleanup hook encountered `EPERM` while removing its temporary directory. The functional assertion passed, but the overall command is not being claimed as passed.
+- `git diff --check`: passed.
+
+### Task 3 – Availability watches
+
+- Availability-watch focused tests: 8 passed, 0 failed.
+- Full server tests at that stage: 52 passed, 0 failed.
+- Portal tests: 6 passed, 0 failed.
+- Member app tests: 3 passed, 0 failed.
+- `npm run analyze:part3`: passed.
+- Portal production build passed.
+- E2E functional journey assertion passed; its existing Windows cleanup hook encountered `EPERM`.
+
+### Task 4 – Damage reports
+
+- 19 new server tests in `apps/server/test/damage.test.js`.
+- 2 new portal tests in `apps/portal/test/damage.test.js`.
+- Full suites at that stage: server 44 passed, portal 6 passed, and member app 3 passed.
+- GitHub Actions test check passed.
+- Manual Chrome walkthroughs of the member and staff screens were reported in PR #5.
+
+### Final validation
+
 - `git diff --check`: passed.
 
 ## Limitations and assumptions
@@ -62,6 +86,7 @@ The concrete AI mistake was in an earlier waitlist implementation: offer expiry 
 - Waitlist offers expire after two hours.
 - Offer expiry and promotion are lazy rather than handled by a background worker. A production system could use a scheduled worker for expiry processing.
 - Waiting waitlist entries do not reserve or hold capacity until an offer is made.
+- Damage report photos are supported in the web app, but the photo button is not available in Expo Go on mobile in the current implementation.
 
 ## Demo Recording
 
