@@ -82,9 +82,9 @@ export default function MemberPage({ memberId, onBack }) {
               <tbody>
                 {data.fees.map((f) => (
                   <tr key={f.id}>
-                    <td>#{f.reservationId}</td>
-                    <td>{f.lateDays}</td>
-                    <td>{formatMoney(f.dailyFeePaise)}</td>
+                    <td>#{f.reservationId}{f.kind === 'damage' ? ' (damage)' : ''}</td>
+                    <td>{f.kind === 'damage' ? '-' : f.lateDays}</td>
+                    <td>{f.kind === 'damage' ? '-' : formatMoney(f.dailyFeePaise)}</td>
                     <td>{formatMoney(f.depositPaise)}</td>
                     <td>{formatMoney(feeFor(f))}</td>
                     <td>{f.waived ? 'Waived' : 'Owed'}</td>
