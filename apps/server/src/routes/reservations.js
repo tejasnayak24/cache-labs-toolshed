@@ -3,6 +3,7 @@ import { reservationJson, RESERVATION_SELECT } from '../format.js';
 import {
   MAX_ACTIVE_RESERVATIONS, eachDay, isClosed, isValidDay, lateDays, lateFee,
 } from '../rules.js';
+import { refreshWatchAvailability } from '../availability.js';
 
 const ACTIVE = "('booked', 'collected')";
 
@@ -61,13 +62,14 @@ export function reservationRoutes(router, { db }) {
     return reservationJson(row);
   });
 
-  router.add('POST', '/api/reservations/:id/cancel', { auth: 'member' }, async ({ params, user }) => {
+  router.add('POST', '/api/reservations/:id/cancel', { auth: 'member' }, async ({ params, user, now }) => {
     const row = await loadReservation(db, params.id);
     mustBeVisible(row, user);
     await db.tx(async (t) => {
       const result = await t.run(
         "UPDATE reservations SET status = 'cancelled' WHERE id = ? AND status = 'booked'", [row.id]);
       if (result.changes === 0) throw conflict('Only a reservation that has not been collected can be cancelled.');
+      await refreshWatchAvailability(t, row.tool_id, now);
     });
     return reservationJson(await loadReservation(db, row.id));
   });
@@ -114,6 +116,7 @@ export function reservationRoutes(router, { db }) {
           [row.id, row.member_id, fee, now.toISOString()],
         );
       }
+      await refreshWatchAvailability(t, row.tool_id, now);
       return { row: { ...row, status: 'returned', returned_at: now.toISOString(), late_days: days }, fee };
     });
     return { reservation: reservationJson(result.row), feePaise: result.fee };

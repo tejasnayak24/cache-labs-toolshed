@@ -55,6 +55,22 @@ CREATE TABLE IF NOT EXISTS fees (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS fees_reservation ON fees(reservation_id);
+CREATE TABLE IF NOT EXISTS availability_watches (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tool_id TEXT NOT NULL REFERENCES tools(id),
+  member_id TEXT NOT NULL REFERENCES users(id),
+  start_day TEXT NOT NULL,
+  end_day TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('watching', 'available', 'handled', 'closed')),
+  created_at TEXT NOT NULL,
+  available_at TEXT,
+  handled_at TEXT,
+  closed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS availability_watches_active
+  ON availability_watches(tool_id, status, start_day, end_day);
+CREATE INDEX IF NOT EXISTS availability_watches_member
+  ON availability_watches(member_id, status);
 CREATE TABLE IF NOT EXISTS payments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   member_id TEXT NOT NULL REFERENCES users(id),

@@ -7,8 +7,9 @@ import Browse from './src/screens/Browse';
 import MyReservations from './src/screens/MyReservations';
 import Balance from './src/screens/Balance';
 import DamageReports from './src/screens/DamageReports';
+import AvailabilityWatches from './src/screens/AvailabilityWatches';
 
-const TABS = [['browse', 'Tools'], ['mine', 'My reservations'], ['balance', 'Balance'], ['damage', 'Damage']];
+const TABS = [['browse', 'Tools'], ['mine', 'My reservations'], ['watches', 'Watches'], ['balance', 'Balance'], ['damage', 'Damage']];
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -62,6 +63,7 @@ export default function App() {
       <View style={styles.body}>
         {tab === 'browse' && <Browse onReserved={() => setTab('mine')} />}
         {tab === 'mine' && <MyReservations />}
+        {tab === 'watches' && <AvailabilityWatches />}
         {tab === 'balance' && <Balance />}
         {tab === 'damage' && <DamageReports />}
       </View>

@@ -5,12 +5,14 @@ import ReservationsPage from './pages/ReservationsPage.jsx';
 import ToolsPage from './pages/ToolsPage.jsx';
 import MembersPage from './pages/MembersPage.jsx';
 import DamagePage from './pages/DamagePage.jsx';
+import AvailabilityWatchesPage from './pages/AvailabilityWatchesPage.jsx';
 
 const TABS = [
   ['reservations', 'Reservations'],
   ['tools', 'Tools'],
   ['members', 'Members'],
   ['damage', 'Damage reports'],
+  ['availability', 'Demand queue'],
 ];
 
 function loadSession() {
@@ -83,6 +85,7 @@ export default function App() {
         {tab === 'tools' && <ToolsPage />}
         {tab === 'members' && <MembersPage />}
         {tab === 'damage' && <DamagePage />}
+        {tab === 'availability' && <AvailabilityWatchesPage />}
       </main>
     </div>
   );
