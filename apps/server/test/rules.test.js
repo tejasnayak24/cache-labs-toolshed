@@ -17,12 +17,20 @@ test('returned early on the due day is free', () => {
   }
 });
 
+test('return after UTC midnight but during the due library day is free', () => {
+  assert.equal(lateFee({ ...base, returnedAt: new Date('2026-11-06T00:01:00Z') }), 0);
+});
+
 test('returned before the due day is free', () => {
   assert.equal(lateFee({ ...base, returnedAt: at('2026-11-03', '09:00') }), 0);
 });
 
 test('one open day late costs one daily fee', () => {
   assert.equal(lateFee({ ...base, returnedAt: at('2026-11-07', '00:01') }), 5000);
+});
+
+test('late days exclude Mondays and configured holidays', () => {
+  assert.equal(lateFee({ ...base, end: '2026-10-16', returnedAt: at('2026-10-21', '00:01') }), 15000);
 });
 
 test('total never exceeds the deposit', () => {

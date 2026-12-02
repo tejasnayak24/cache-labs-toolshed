@@ -45,9 +45,9 @@ export function isClosed(day, closedDates = CLOSED_DATES) {
 
 // Whole days between the due date and the moment of return.
 export function lateDays({ end, returnedAt }) {
-  const due = Date.parse(`${end}T00:00:00Z`);
-  if (returnedAt.getTime() <= due) return 0;
-  return Math.ceil((returnedAt.getTime() - due) / DAY_MS);
+  const returnedDay = libraryDay(returnedAt);
+  if (returnedDay <= end) return 0;
+  return eachDay(addDays(end, 1), returnedDay).filter((day) => !isClosed(day)).length;
 }
 
 // Late fee in whole paise: the daily fee for each day late, at most the deposit.
